@@ -36,10 +36,6 @@
 #import "GCDWebServerDataResponse.h"
 #import "GCDWebServerStreamedResponse.h"
 
-#import "GCDWebDAVServer.h"
-
-#import "GCDWebUploader.h"
-
 #ifndef __GCDWEBSERVER_ENABLE_TESTING__
 #error __GCDWEBSERVER_ENABLE_TESTING__ must be defined
 #endif
@@ -49,13 +45,11 @@ typedef enum {
   kMode_HTMLPage,
   kMode_HTMLForm,
   kMode_HTMLFileUpload,
-  kMode_WebDAV,
-  kMode_WebUploader,
   kMode_StreamingResponse,
   kMode_AsyncResponse
 } Mode;
 
-@interface Delegate : NSObject <GCDWebServerDelegate, GCDWebDAVServerDelegate, GCDWebUploaderDelegate>
+@interface Delegate : NSObject <GCDWebServerDelegate>
 @end
 
 @implementation Delegate
@@ -88,50 +82,6 @@ typedef enum {
   [self _logDelegateCall:_cmd];
 }
 
-- (void)davServer:(GCDWebDAVServer*)server didDownloadFileAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)davServer:(GCDWebDAVServer*)server didUploadFileAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)davServer:(GCDWebDAVServer*)server didMoveItemFromPath:(NSString*)fromPath toPath:(NSString*)toPath {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)davServer:(GCDWebDAVServer*)server didCopyItemFromPath:(NSString*)fromPath toPath:(NSString*)toPath {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)davServer:(GCDWebDAVServer*)server didDeleteItemAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)davServer:(GCDWebDAVServer*)server didCreateDirectoryAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)webUploader:(GCDWebUploader*)uploader didDownloadFileAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)webUploader:(GCDWebUploader*)uploader didUploadFileAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)webUploader:(GCDWebUploader*)uploader didMoveItemFromPath:(NSString*)fromPath toPath:(NSString*)toPath {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)webUploader:(GCDWebUploader*)uploader didDeleteItemAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
-- (void)webUploader:(GCDWebUploader*)uploader didCreateDirectoryAtPath:(NSString*)path {
-  [self _logDelegateCall:_cmd];
-}
-
 @end
 
 int main(int argc, const char* argv[]) {
@@ -149,7 +99,7 @@ int main(int argc, const char* argv[]) {
     BOOL requestNATPortMapping = NO;
 
     if (argc == 1) {
-      fprintf(stdout, "Usage: %s [-mode webServer | htmlPage | htmlForm | htmlFileUpload | webDAV | webUploader | streamingResponse | asyncResponse] [-record] [-root directory] [-tests directory] [-authenticationMethod Basic | Digest] [-authenticationRealm realm] [-authenticationUser user] [-authenticationPassword password] [--localhost]\n\n", basename((char*)argv[0]));
+      fprintf(stdout, "Usage: %s [-mode webServer | htmlPage | htmlForm | htmlFileUpload | streamingResponse | asyncResponse] [-record] [-root directory] [-tests directory] [-authenticationMethod Basic | Digest] [-authenticationRealm realm] [-authenticationUser user] [-authenticationPassword password] [--localhost]\n\n", basename((char*)argv[0]));
     } else {
       for (int i = 1; i < argc; ++i) {
         if (argv[i][0] != '-') {
@@ -165,10 +115,6 @@ int main(int argc, const char* argv[]) {
             mode = kMode_HTMLForm;
           } else if (!strcmp(argv[i], "htmlFileUpload")) {
             mode = kMode_HTMLFileUpload;
-          } else if (!strcmp(argv[i], "webDAV")) {
-            mode = kMode_WebDAV;
-          } else if (!strcmp(argv[i], "webUploader")) {
-            mode = kMode_WebUploader;
           } else if (!strcmp(argv[i], "streamingResponse")) {
             mode = kMode_StreamingResponse;
           } else if (!strcmp(argv[i], "asyncResponse")) {
@@ -288,20 +234,6 @@ int main(int argc, const char* argv[]) {
                             NSString* html = [NSString stringWithFormat:@"<html><body><p>%@</p><hr>%@</body></html>", string, formHTML];
                             return [GCDWebServerDataResponse responseWithHTML:html];
                           }];
-        break;
-      }
-
-      // Serve home directory through WebDAV
-      case kMode_WebDAV: {
-        fprintf(stdout, "Running in WebDAV mode from \"%s\"\n", [rootDirectory UTF8String]);
-        webServer = [[GCDWebDAVServer alloc] initWithUploadDirectory:rootDirectory];
-        break;
-      }
-
-      // Serve home directory through web uploader
-      case kMode_WebUploader: {
-        fprintf(stdout, "Running in Web Uploader mode from \"%s\"\n", [rootDirectory UTF8String]);
-        webServer = [[GCDWebUploader alloc] initWithUploadDirectory:rootDirectory];
         break;
       }
 
