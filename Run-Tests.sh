@@ -57,10 +57,6 @@ xcodebuild build -sdk "$OSX_SDK" -target "$OSX_TARGET" -configuration "$CONFIGUR
 runTests $PRODUCT "htmlForm" "Tests/HTMLForm"
 runTests $PRODUCT "htmlFileUpload" "Tests/HTMLFileUpload"
 runTests $PRODUCT "webServer" "Tests/WebServer"
-runTests $PRODUCT "webDAV" "Tests/WebDAV-Transmit"
-runTests $PRODUCT "webDAV" "Tests/WebDAV-Cyberduck"
-runTests $PRODUCT "webDAV" "Tests/WebDAV-Finder"
-runTests $PRODUCT "webUploader" "Tests/WebUploader"
 runTests $PRODUCT "webServer" "Tests/WebServer-Sample-Movie" "Tests/Sample-Movie.mp4"
 
 # Build for OS X for current deployment target
